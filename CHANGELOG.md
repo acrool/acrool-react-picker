@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [2.1.0](https://github.com/acrool/acrool-react-picker/compare/v2.0.1...v2.1.0) (2026-12-18)
+
+
+### Features
+
+* add isReady to usePicker so content can focus after the picker is shown ([97c7bbd](https://github.com/acrool/acrool-react-picker/commit/97c7bbda26be67c5de68fb4b548e5f6c46cb1ad3))
+
 ### [2.0.1](https://github.com/acrool/acrool-react-picker/compare/v2.0.0...v2.0.1) (2026-11-27)
 
 
