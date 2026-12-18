@@ -39,6 +39,7 @@ function createPicker<V extends {}, P>(
      */
     const MotionPicker = (args, ref?: React.Ref<P & IValueChange<V>>) => {
         const [isPickerVisible, setPickerVisible] = useState<boolean>(false);
+        const [isReady, setReady] = useState<boolean>(false);
         const [isInputFocus, setInputFocus] = useState<boolean>(false);
         const [vertical, setVertical] = useState<EVertical>(EVertical.bottom);
 
@@ -71,6 +72,22 @@ function createPicker<V extends {}, P>(
                 setValue(args.value);
             }
         }, [isPickerVisible, args.value]);
+
+
+        useEffect(() => {
+            // 關閉後重設，下次打開要等選單重新顯示
+            if(!isPickerVisible){
+                setReady(false);
+            }
+        }, [isPickerVisible]);
+
+
+        /**
+         * 選單顯示並定位好了
+         */
+        const handleOnReady = useCallback(() => {
+            setReady(true);
+        }, []);
 
 
         /**
@@ -222,6 +239,7 @@ function createPicker<V extends {}, P>(
                     onKeyDown={handleOnKeyDown}
                     isVisibleMask={isVisibleMask}
                     motionProps={options?.motionProps}
+                    onReady={handleOnReady}
                 >
                     <DropdownComponent {...args as P & IValueChange<V>}/>
                 </MotionDrawerWithout>;
@@ -233,6 +251,7 @@ function createPicker<V extends {}, P>(
                 isDebug={options?.isDebug}
                 onKeyDown={handleOnKeyDown}
                 isVisibleMask={isVisibleMask}
+                onReady={handleOnReady}
             >
                 <DropdownComponent {...args as P & IValueChange<V>}/>
             </MotionDrawer>;
@@ -246,6 +265,7 @@ function createPicker<V extends {}, P>(
                 show: () => setPickerVisible(true),
                 toggle: handleOnToggle,
                 isVisible: isPickerVisible,
+                isReady,
 
                 inputFocus: () => setInputFocus(true),
                 inputBlur: () => setInputFocus(false),

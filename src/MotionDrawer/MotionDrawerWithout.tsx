@@ -1,8 +1,9 @@
 import {clsx} from 'clsx';
 import React, {ForwardedRef, forwardRef, ReactNode, RefObject, useRef,} from 'react';
 
+import {usePicker} from '../PickerProvider';
 import {IMotionOptions, IPickerOption} from '../types';
-import {setForwardedRef} from '../utils';
+import {setForwardedRef, useIsomorphicLayoutEffect} from '../utils';
 import styles from './motion-drawer.module.scss';
 import usePresenceMotion from './usePresenceMotion';
 
@@ -15,6 +16,7 @@ interface IProps {
     onKeyDown?: (e: React.KeyboardEvent) => void
     isVisibleMask?: boolean
     motionProps?: IMotionOptions
+    onReady?: () => void
 }
 
 
@@ -25,6 +27,8 @@ interface IProps {
  * @param isDebug
  * @param onKeyDown
  * @param isVisibleMask
+ * @param motionProps
+ * @param onReady 已經掛上 document
  * @param children
  * @param ref
  */
@@ -34,11 +38,31 @@ const MotionDrawerWithout = ({
     onKeyDown,
     isVisibleMask,
     motionProps,
+    onReady,
 }: IProps, ref?: ForwardedRef<HTMLDivElement>) => {
     const pickerRef = useRef<HTMLDivElement>(null);
     const maskRef = useRef<HTMLDivElement>(null);
 
+    const Picker = usePicker();
+
     usePresenceMotion({maskRef, mainRef: pickerRef, motionProps});
+
+    // portal 的容器在子層的 layout effect 之後才掛上 document，所以延到 microtask 才通知 (和 MotionDrawer 同一個時機)
+    useIsomorphicLayoutEffect(() => {
+        if(!Picker.isVisible){
+            return;
+        }
+
+        let isCancelled = false;
+        Promise.resolve().then(() => {
+            if(isCancelled || !pickerRef.current) return;
+            onReady?.();
+        });
+
+        return () => {
+            isCancelled = true;
+        };
+    }, [Picker.isVisible]);
 
     return <>
         {isVisibleMask &&

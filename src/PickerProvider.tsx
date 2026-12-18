@@ -9,6 +9,11 @@ interface IContextProps<T = any> {
     show: () => void
     toggle: () => void
     isVisible: boolean
+    /**
+     * 選單已經顯示並定位好了：這之後內容才能聚焦、量尺寸。
+     * 內容剛掛上時選單還沒顯示 (還沒掛上 document、或仍是 display: none)，那時呼叫 focus() 不會有作用
+     */
+    isReady: boolean
 
     inputFocus: () => void
     inputBlur: () => void
@@ -29,6 +34,7 @@ export const PickerProviderContext = createContext<IContextProps>({
     show: () => Logger.warning('No show method detected, did you embed your app with Acrool/PickerPortal?'),
     toggle: () => Logger.warning('No toggle method detected, did you embed your app with Acrool/PickerPortal?'),
     isVisible: false,
+    isReady: false,
 
     inputFocus: () => Logger.warning('No focus method detected, did you embed your app with Acrool/PickerPortal?'),
     inputBlur: () => Logger.warning('No blur method detected, did you embed your app with Acrool/PickerPortal?'),
