@@ -1,5 +1,5 @@
 import {act, fireEvent, render, screen} from '@testing-library/react';
-import React, {ForwardedRef} from 'react';
+import React, {ForwardedRef, useEffect} from 'react';
 
 import {usePicker} from '../PickerProvider';
 import createPicker from './createPicker';
@@ -119,5 +119,65 @@ describe('createPicker', () => {
         expect(wrapper.style.position).toBe('fixed');
         // 不播放動畫時直接套用進場的最後一格
         expect(wrapper.style.transform).toBe('translateY(0%)');
+    });
+
+    describe('isReady：選單顯示並定位好了，內容才能聚焦、量尺寸', () => {
+        /**
+         * 記下每一次 effect 執行時的 isReady，以及當下外框的 display、是否已經在 document 上
+         * @param log 紀錄
+         */
+        const createProbe = (log: Array<{isReady: boolean, display: string, isConnected: boolean}>) => {
+            const Probe = () => {
+                const Picker = usePicker();
+                useEffect(() => {
+                    const wrapper = document.querySelector('[data-testid="probe"]')?.parentElement as HTMLElement;
+                    log.push({isReady: Picker.isReady, display: wrapper.style.display, isConnected: wrapper.isConnected});
+                }, [Picker.isReady]);
+                return <input data-testid="probe"/>;
+            };
+            return Probe;
+        };
+
+        it('內容剛掛上時還是 false（外框還沒顯示），顯示之後變成 true', async () => {
+            const log: Array<{isReady: boolean, display: string, isConnected: boolean}> = [];
+            const Picker = createPicker(Main, createProbe(log));
+            render(<Picker value="a" onChange={jest.fn()}/>);
+
+            fireEvent.click(screen.getByTestId('main'));
+            await flushFrame();
+
+            expect(log[0]).toEqual({isReady: false, display: 'none', isConnected: expect.any(Boolean)});
+            expect(log[log.length - 1]).toEqual({isReady: true, display: 'flex', isConnected: true});
+        });
+
+        it('不自動定位時也一樣：掛上 document 之後才是 true', async () => {
+            const log: Array<{isReady: boolean, display: string, isConnected: boolean}> = [];
+            const Picker = createPicker(Main, createProbe(log), {isDisabledAutoPosition: true});
+            render(<Picker value="a" onChange={jest.fn()}/>);
+
+            fireEvent.click(screen.getByTestId('main'));
+            await flushFrame();
+
+            expect(log[0].isReady).toBe(false);
+            expect(log[log.length - 1]).toEqual({isReady: true, display: '', isConnected: true});
+        });
+
+        it('關閉後再打開，會重新從 false 開始', async () => {
+            const log: Array<{isReady: boolean, display: string, isConnected: boolean}> = [];
+            const Picker = createPicker(Main, createProbe(log));
+            render(<Picker value="a" onChange={jest.fn()}/>);
+
+            fireEvent.click(screen.getByTestId('main'));
+            await flushFrame();
+            fireEvent.click(screen.getByTestId('main'));
+            await flushFrame();
+            log.length = 0;
+
+            fireEvent.click(screen.getByTestId('main'));
+            await flushFrame();
+
+            expect(log[0].isReady).toBe(false);
+            expect(log[log.length - 1].isReady).toBe(true);
+        });
     });
 });

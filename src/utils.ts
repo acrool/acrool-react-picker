@@ -1,5 +1,11 @@
 import CSS from 'csstype';
-import {Ref} from 'react';
+import {Ref, useEffect, useLayoutEffect} from 'react';
+
+
+/**
+ * 在 client 用 useLayoutEffect（繪製前執行），SSR 退回 useEffect 以免警告
+ */
+export const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 
 

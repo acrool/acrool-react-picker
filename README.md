@@ -172,6 +172,27 @@ There is also a example that you can play with it:
 [![Play react-editext-example](https://raw.githubusercontent.com/acrool/acrool-react-picker/main/play-in-example-button.svg)](https://acrool-react-picker.pages.dev)
 
 
+## Focus an element when the picker opens
+
+When the dropdown content mounts, the picker is not displayed yet, so calling `focus()` in a mount effect (or using `autoFocus`) has no effect.
+Wait for `isReady` from `usePicker()`: it becomes `true` once the picker is displayed and positioned, and goes back to `false` after it is hidden.
+
+```tsx
+const Dropdown = () => {
+  const Picker = usePicker();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if(Picker.isReady){
+      inputRef.current?.focus();
+    }
+  }, [Picker.isReady]);
+
+  return <input ref={inputRef} type="search"/>;
+};
+```
+
+
 ## Precautions
 
 - The main control controls the opening and closing of the menu. You need to use `onMousedown` instead of `onClick`.

@@ -1,18 +1,13 @@
-import React, {ForwardedRef, forwardRef, ReactNode, RefObject, useCallback, useEffect, useLayoutEffect, useRef,} from 'react';
+import React, {ForwardedRef, forwardRef, ReactNode, RefObject, useCallback, useEffect, useRef,} from 'react';
 
 import {usePicker} from '../PickerProvider';
-import {setForwardedRef} from '../utils';
+import {setForwardedRef, useIsomorphicLayoutEffect} from '../utils';
 import {pickerMotionProps} from './config';
 import styles from './motion-drawer.module.scss';
 import usePresenceMotion from './usePresenceMotion';
 import {getScrollParent, updatePosition} from './utils';
 
 
-
-/**
- * 在 client 用 useLayoutEffect（繪製前執行），SSR 退回 useEffect 以免警告
- */
-const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 
 interface IProps {
@@ -21,6 +16,7 @@ interface IProps {
     anchorRef: RefObject<HTMLDivElement|null>
     onKeyDown?: (e: React.KeyboardEvent) => void
     isVisibleMask?: boolean
+    onReady?: () => void
 }
 
 
@@ -31,7 +27,8 @@ interface IProps {
  * @param isDebug
  * @param anchorRef
  * @param onKeyDown
- * @param pickerOptions
+ * @param isVisibleMask
+ * @param onReady 顯示並定位好了
  * @param children
  * @param ref
  */
@@ -41,6 +38,7 @@ const MotionDrawer = ({
     anchorRef,
     onKeyDown,
     isVisibleMask,
+    onReady,
 }: IProps, ref?: ForwardedRef<HTMLDivElement>) => {
     const pickerRef = useRef<HTMLDivElement>(null);
     const maskRef = useRef<HTMLDivElement>(null);
@@ -73,6 +71,7 @@ const MotionDrawer = ({
             if(isCancelled || !pickerRef.current) return;
             pickerRef.current.style.display = 'flex';
             handleUpdatePosition();
+            onReady?.();
         });
 
         return () => {
