@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [2.1.1](https://github.com/acrool/acrool-react-picker/compare/v2.1.0...v2.1.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* report the value on hide before paint, so the main component does not flash the old value ([61aa4f0](https://github.com/acrool/acrool-react-picker/commit/61aa4f07d0afa38d6684f2bc0c8613d529743b5d))
+
 ## [2.1.0](https://github.com/acrool/acrool-react-picker/compare/v2.0.1...v2.1.0) (2026-12-18)
 
 
