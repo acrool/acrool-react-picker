@@ -1,5 +1,5 @@
 import {act, fireEvent, render, screen} from '@testing-library/react';
-import React, {ForwardedRef, useEffect} from 'react';
+import React, {ForwardedRef, useEffect, useState} from 'react';
 
 import {usePicker} from '../PickerProvider';
 import createPicker from './createPicker';
@@ -98,6 +98,51 @@ describe('createPicker', () => {
 
         expect(screen.queryByTestId('dropdown')).toBeNull();
         expect(onChange).toHaveBeenCalledWith('b');
+    });
+
+    it('點外面關閉時，在下一次繪製前就把新的值交給外層：主元件不會先畫出舊的值再跳成新的', async () => {
+        // 主元件：選單開著顯示正在選的值，關閉後顯示外層的值（多選的按鈕就是這樣）
+        const ControlledMain = (props: IProps, ref?: ForwardedRef<HTMLButtonElement>) => {
+            const Picker = usePicker();
+            return <button ref={ref} type="button" data-testid="main" onClick={Picker.toggle}>
+                {Picker.isVisible ? Picker.value: props.value}
+            </button>;
+        };
+        // 選了不關閉
+        const KeepOpenDropdown = () => {
+            const Picker = usePicker();
+            return <ul data-testid="dropdown">
+                <li data-testid="option-b" onClick={() => Picker.onChange('b')}>b</li>
+            </ul>;
+        };
+        const Picker = createPicker(ControlledMain, KeepOpenDropdown);
+        const Controlled = () => {
+            const [value, setValue] = useState('a');
+            return <Picker value={value} onChange={setValue}/>;
+        };
+        render(<Controlled/>);
+
+        fireEvent.click(screen.getByTestId('main'));
+        await flushFrame();
+        fireEvent.click(screen.getByTestId('option-b'));
+        await flushFrame();
+        expect(screen.getByTestId('main').textContent).toBe('b');
+
+        // 不經過 act：只清空 microtask，等同瀏覽器下一次繪製前的畫面
+        const environment = globalThis as {IS_REACT_ACT_ENVIRONMENT?: boolean};
+        const previous = environment.IS_REACT_ACT_ENVIRONMENT;
+        environment.IS_REACT_ACT_ENVIRONMENT = false;
+        try {
+            document.body.dispatchEvent(new MouseEvent('mousedown', {bubbles: true}));
+            await Promise.resolve();
+            await Promise.resolve();
+
+            expect(screen.getByTestId('main').textContent).toBe('b');
+        } finally {
+            environment.IS_REACT_ACT_ENVIRONMENT = previous;
+        }
+        await flushFrame();
+        expect(screen.getByTestId('main').textContent).toBe('b');
     });
 
     it('不自動定位時套用 motionProps 的固定樣式與 className', async () => {
